@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Upload Resume{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center text-blue-600">
+            <i class="fas fa-cloud-upload-alt mr-2"></i>AI Resume Parser
+        </h2>
+
+        {% if success %}
+            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                Resume uploaded and parsed successfully!
+            </div>
+            <div class="bg-gray-50 p-4 rounded border text-sm">
+                <p class="font-bold mb-2">Preview of Extracted Text:</p>
+                {{ text }}...
+            </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+            <div class="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center hover:border-blue-500 transition-colors">
+                <input type="file" name="resume" accept=".pdf" id="resume" class="hidden">
+                <label for="resume" class="cursor-pointer">
+                    <i class="fas fa-file-pdf text-5xl text-gray-400 mb-4"></i>
+                    <p class="text-gray-600">Click to upload your <span class="font-bold text-blue-600">PDF Resume</span></p>
+                </label>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 shadow-lg transition">
+                Start AI Analysis
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

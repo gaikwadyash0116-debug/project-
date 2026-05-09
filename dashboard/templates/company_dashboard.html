@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+
+{% block title %}Recruiter Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div>
+            <h1 class="text-3xl font-black text-gray-800 tracking-tight">Recruiter Dashboard</h1>
+            <div class="flex items-center mt-1 text-blue-600">
+                <i class="fas fa-building mr-2 text-sm"></i>
+                <span class="text-lg font-bold">
+                    {{ request.user.companyprofile.company_name|default:request.user.username }}
+                </span>
+            </div>
+        </div>
+        <div class="hidden md:block text-right">
+            <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Logged in as</p>
+            <p class="text-sm font-bold text-gray-700">{{ request.user.email }}</p>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-blue-600 rounded-2xl p-6 text-white shadow-lg border-b-4 border-blue-800">
+            <p class="text-blue-100 text-xs font-bold uppercase tracking-wider">Total Applied</p>
+            <h3 class="text-4xl font-black mt-1">{{ total_apps }}</h3>
+        </div>
+
+        <div class="bg-emerald-500 rounded-2xl p-6 text-white shadow-lg border-b-4 border-emerald-700">
+            <p class="text-emerald-100 text-xs font-bold uppercase tracking-wider">Approved</p>
+            <h3 class="text-4xl font-black mt-1">{{ approved_count }}</h3>
+        </div>
+
+        <div class="bg-amber-400 rounded-2xl p-6 text-white shadow-lg border-b-4 border-amber-600">
+            <p class="text-amber-50 sm:text-amber-100 text-xs font-bold uppercase tracking-wider">Pending Review</p>
+            <h3 class="text-4xl font-black mt-1">{{ pending_count }}</h3>
+        </div>
+
+        <div class="bg-red-500 rounded-2xl p-6 text-white shadow-lg border-b-4 border-red-700">
+            <p class="text-red-100 text-xs font-bold uppercase tracking-wider">Rejected</p>
+            <h3 class="text-4xl font-black mt-1">{{ rejected_count }}</h3>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="text-xs font-bold text-gray-400 mb-4 uppercase tracking-widest text-center">Candidate Match Quality</h3>
+            <div style="height: 200px;">
+                <canvas id="matchChart"></canvas>
+            </div>
+        </div>
+        <div class="md:col-span-2 bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center">
+            <h3 class="text-xl font-black text-gray-800 mb-2">AI Talent Insights 🤖</h3>
+            <p class="text-gray-500 text-sm leading-relaxed">
+                Analyze your talent pool at a glance. Currently, you have <span class="text-blue-600 font-bold">{{ high_match|default:0 }}</span> high-potential candidates with a score above 70%. Use the ranking table below to prioritize your interviews based on these AI-driven match scores.
+            </p>
+            <div class="flex gap-6 mt-6">
+                <span class="text-[10px] font-bold text-gray-400 uppercase flex items-center"><i class="fas fa-circle text-emerald-500 mr-2"></i> High</span>
+                <span class="text-[10px] font-bold text-gray-400 uppercase flex items-center"><i class="fas fa-circle text-amber-400 mr-2"></i> Mid</span>
+                <span class="text-[10px] font-bold text-gray-400 uppercase flex items-center"><i class="fas fa-circle text-red-500 mr-2"></i> Low</span>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <form method="GET" action="{% url 'company_dashboard' %}" class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <label class="text-sm font-bold text-gray-700">Filter:</label>
+                <select name="job_filter" onchange="this.form.submit()" class="border border-gray-200 rounded-lg px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 font-medium">
+                    <option value="">-- All Jobs --</option>
+                    {% for job in jobs %}
+                        <option value="{{ job.id }}" {% if selected_job_id == job.id|stringformat:"s" %}selected{% endif %}>
+                            {{ job.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="relative">
+                <input type="text" name="search" placeholder="Search candidate..." value="{{ request.GET.search }}" class="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500">
+                <i class="fas fa-search absolute left-3 top-3 text-gray-400 font-bold"></i>
+            </div>
+            
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition-all">Search</button>
+
+            {% if selected_job_id or request.GET.search %}
+                <a href="{% url 'company_dashboard' %}" class="text-xs text-red-500 hover:underline font-bold">Clear All</a>
+            {% endif %}
+        </form>
+        <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">
+            Showing {{ applications|length }} Candidates
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+            <h3 class="text-lg font-bold text-gray-800">Candidate Ranking (AI Powered)</h3>
+            <span class="text-xs font-semibold text-gray-400 italic font-medium uppercase">Sorted by Match Score</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Rank</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Candidate Info</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider text-center">AI Score</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Skills Match</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-100">
+                    {% for app in applications %}
+                    <tr class="hover:bg-blue-50/30 transition-all">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-gray-100 text-gray-700 font-bold text-sm">
+                                #{{ forloop.counter }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <a href="{% url 'candidate_detail' app.id %}" class="text-sm font-bold text-blue-600 hover:text-blue-800 hover:underline">
+                                {{ app.student.username }}
+                            </a>
+                            <div class="mt-1">
+                                {% if app.resume %}
+                                <a href="{% url 'view_resume' app.resume.id %}" target="_blank" class="text-gray-500 hover:text-blue-800 text-[11px] font-black uppercase tracking-tight flex items-center underline">
+                                    <i class="fas fa-file-pdf mr-1 text-red-500"></i> View Resume
+                                </a>
+                                {% else %}
+                                <span class="text-gray-400 text-[10px] font-bold uppercase">No Resume</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-black border
+                                {% if app.match_score >= 70 %} bg-green-100 text-green-700 border-green-200 
+                                {% elif app.match_score >= 40 %} bg-yellow-100 text-yellow-700 border-yellow-200 
+                                {% else %} bg-red-100 text-red-700 border-red-200 {% endif %}">
+                                {{ app.match_score }}%
+                            </span>
+                        </td>
+                        <td class="px-4 py-4">
+                            <div class="flex flex-wrap gap-1">
+                                {% if app.matched_skills %}
+                                    {% for skill in app.matched_skills.split|slice:":3" %} 
+                                        <span class="bg-green-100 text-green-700 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase">
+                                            {{ skill }}
+                                        </span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-[10px] text-gray-300">No matches</span>
+                                {% endif %}
+                            </div>
+                            {% if app.missing_skills %}
+                            <p class="text-[9px] text-red-400 mt-1 italic font-medium">
+                                Need: {{ app.missing_skills|slice:":30" }}
+                            </p>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if app.status == 'Approved' %}
+                                <span class="text-xs font-black text-green-600 uppercase italic tracking-tighter">Approved ✓</span>
+                            {% elif app.status == 'Rejected' %}
+                                <span class="text-xs font-black text-red-600 uppercase italic tracking-tighter">Rejected ✗</span>
+                            {% else %}
+                                <span class="text-xs font-black text-gray-400 uppercase italic tracking-tighter">Pending...</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap space-x-2">
+                            {% if app.status == 'Pending' %}
+                                <a href="{% url 'update_status' app.id 'Approved' %}" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-black transition-all shadow-sm">Approve</a>
+                                <a href="{% url 'update_status' app.id 'Rejected' %}" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-black transition-all shadow-sm">Reject</a>
+                            {% else %}
+                                <span class="text-gray-400 text-xs font-bold italic bg-gray-100 px-2 py-1 rounded">Decision Made</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-16 text-center text-gray-400 italic font-medium">
+                            No candidates found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('matchChart').getContext('2d');
+        const dataValues = [
+            Number("{{ high_match|default:0 }}"), 
+            Number("{{ mid_match|default:0 }}"), 
+            Number("{{ low_match|default:0 }}")
+        ];
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['High', 'Mid', 'Low'],
+                datasets: [{
+                    data: dataValues,
+                    backgroundColor: ['#10b981', '#fbbf24', '#ef4444'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                cutout: '80%',
+                borderRadius: 2
+            }
+        });
+    });
+</script>
+{% endblock %}

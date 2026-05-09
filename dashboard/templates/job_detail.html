@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} | Details{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-[2rem] p-10 shadow-sm border border-gray-100 mb-8">
+        <div class="flex justify-between items-start">
+            <div>
+                <span class="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest rounded-full">
+                    Featured Opportunity
+                </span>
+                <h1 class="text-4xl font-black text-slate-900 mt-4 mb-2">{{ job.title }}</h1>
+                <p class="text-lg text-slate-500 font-medium"><i class="far fa-building mr-2"></i>{{ job.company.username }}</p>
+            </div>
+            <div class="text-right">
+                {% if has_applied %}
+                    <span class="bg-emerald-100 text-emerald-700 px-6 py-3 rounded-2xl font-bold text-sm inline-block">
+                        <i class="fas fa-check-circle mr-2"></i>Application Submitted
+                    </span>
+                {% else %}
+                    <a href="{% url 'apply_now' job.id %}" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-2xl font-bold text-sm transition-all shadow-lg shadow-blue-200 inline-block">
+                        Apply for this Role
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="md:col-span-2 space-y-8">
+            <div class="bg-white rounded-[2rem] p-10 shadow-sm border border-gray-100">
+                <h3 class="text-xl font-bold text-slate-900 mb-6">Role Description</h3>
+                <div class="text-slate-600 leading-relaxed space-y-4">
+                    {{ job.description|linebreaks }}
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div class="bg-slate-900 rounded-[2rem] p-8 text-white">
+                <h3 class="text-lg font-bold mb-6">Job Overview</h3>
+                <div class="space-y-6">
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Location</p>
+                        <p class="font-bold">Remote / Office</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Posted On</p>
+                        <p class="font-bold">{{ job.created_at|date:"M d, Y" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Application Status</p>
+                        <p class="font-bold text-blue-400">Accepting Applications</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

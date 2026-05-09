@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="p-6 md:p-10 bg-[#f4f7fe] min-h-screen">
+    <div class="max-w-7xl mx-auto">
+
+        <!-- CHECKING USER ROLE -->
+        {% if user_role == 'RECRUITER' %}
+        
+        <!-- RECRUITER HEADER -->
+        <div class="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <span class="text-blue-600 font-bold tracking-widest uppercase text-[10px] bg-blue-50 px-3 py-1 rounded-full">Recruiter Access</span>
+                <h1 class="text-4xl font-black text-slate-900 mt-2 italic tracking-tight">INTERVIEW MANAGER</h1>
+                <p class="text-slate-500 mt-1 font-medium text-sm">Schedule and manage candidate technical rounds from this panel.</p>
+            </div>
+            <button onclick="document.getElementById('addModal').classList.remove('hidden')" 
+                    class="px-8 py-4 bg-blue-600 text-white rounded-2xl font-black hover:bg-blue-700 transition-all shadow-xl shadow-blue-200 flex items-center group">
+                <i class="fas fa-plus mr-3 group-hover:rotate-90 transition-transform"></i> Schedule Interview
+            </button>
+        </div>
+
+        <!-- RECRUITER TABLE UI -->
+        <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Candidate</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Job Role</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Timing</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for interview in interviews %}
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            <td class="p-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-black text-xs uppercase">{{ interview.user.username|slice:":1" }}</div>
+                                    <span class="font-bold text-slate-800">{{ interview.user.username }}</span>
+                                </div>
+                            </td>
+                            <td class="p-6 text-slate-600 font-medium">{{ interview.job.title }}</td>
+                            <td class="p-6">
+                                <span class="text-slate-800 font-black block">{{ interview.date|date:"d M, Y" }}</span>
+                                <span class="text-[10px] text-slate-400 font-bold uppercase">{{ interview.date|date:"h:i A" }}</span>
+                            </td>
+                            <td class="p-6 text-center">
+                                <a href="{{ interview.link }}" target="_blank" class="px-4 py-2 bg-blue-50 text-blue-600 rounded-lg font-bold text-[10px] hover:bg-blue-600 hover:text-white transition-all uppercase">Join Call</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="p-20 text-center text-slate-400 font-bold italic text-sm">No interviews scheduled yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RECRUITER MODAL (FIXED CSRF) -->
+        <div id="addModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden flex items-center justify-center z-[100] p-4">
+            <div class="bg-white rounded-[2.5rem] w-full max-w-md p-10 shadow-2xl relative transform transition-all">
+                <button onclick="document.getElementById('addModal').classList.add('hidden')" class="absolute top-6 right-8 text-slate-300 hover:text-slate-600 text-3xl font-light">&times;</button>
+                
+                <h2 class="text-3xl font-black text-slate-900 mb-2 italic">New Schedule</h2>
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-8">Set up a technical round</p>
+                
+                <form method="POST" action="">
+                    {% csrf_token %} <!-- CSRF IS HERE -->
+                    <div class="space-y-6">
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block ml-1">Candidate</label>
+                            <select name="student" required class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="" disabled selected>Select Student</option>
+                                {% for s in students %} <option value="{{ s.id }}">{{ s.username }}</option> {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block ml-1">Job Role</label>
+                            <select name="job" required class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="" disabled selected>Select Position</option>
+                                {% for j in jobs %} <option value="{{ j.id }}">{{ j.title }}</option> {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block ml-1">Date & Time</label>
+                            <input type="datetime-local" name="date" required class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+
+                        <button type="submit" class="w-full py-5 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-200 hover:bg-blue-700 transition-all transform active:scale-95 uppercase tracking-widest text-xs mt-4">
+                            Save Schedule
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- STUDENT PORTAL UI -->
+        <div class="mb-10">
+            <span class="text-blue-600 font-bold tracking-widest uppercase text-[10px] bg-blue-50 px-3 py-1 rounded-full">Candidate Portal</span>
+            <h1 class="text-4xl font-black text-slate-900 mt-2">My Interviews</h1>
+            <p class="text-slate-500 mt-1 font-medium text-sm">Your upcoming technical rounds and meeting links.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {% for interview in interviews %}
+                {% if interview.user == request.user %}
+                <div class="bg-white rounded-[2.5rem] overflow-hidden shadow-2xl border border-white hover:border-blue-500/20 transition-all flex flex-col sm:flex-row group">
+                    <!-- Date Section -->
+                    <div class="bg-[#0f172a] sm:w-36 flex flex-col items-center justify-center p-8 text-white group-hover:bg-blue-600 transition-colors">
+                        <span class="text-xs font-bold uppercase text-blue-400 group-hover:text-white/80 mb-1">{{ interview.date|date:"M" }}</span>
+                        <span class="text-5xl font-black leading-none">{{ interview.date|date:"d" }}</span>
+                        <span class="text-[10px] font-bold py-1 px-3 bg-blue-500/20 rounded-full mt-2 uppercase">{{ interview.date|date:"l" }}</span>
+                    </div>
+                    
+                    <!-- Content Section -->
+                    <div class="flex-1 p-8">
+                        <h3 class="text-2xl font-black text-slate-800 leading-tight">{{ interview.job.title }}</h3>
+                        <p class="text-blue-500 font-bold text-sm mt-2 uppercase italic">{{ interview.job.company }}</p>
+                        
+                        <div class="flex gap-4 my-6">
+                            <div class="bg-slate-50 p-3 rounded-xl flex-1 border border-slate-100 text-center">
+                                <span class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Time</span>
+                                <span class="text-sm font-black text-slate-700">{{ interview.date|date:"h:i A" }}</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl flex-1 border border-slate-100 text-center">
+                                <span class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Status</span>
+                                <span class="text-sm font-black text-emerald-600 uppercase">{{ interview.status }}</span>
+                            </div>
+                        </div>
+                        
+                        <a href="{{ interview.link }}" target="_blank" class="w-full py-4 bg-blue-600 text-white rounded-2xl font-black block text-center hover:bg-blue-700 shadow-lg shadow-blue-100 transition-all uppercase text-xs tracking-widest">
+                            Join Meeting
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            {% empty %}
+                <div class="col-span-full py-20 bg-white rounded-[2.5rem] border border-dashed border-slate-300 text-center">
+                    <p class="font-bold text-slate-400 italic">No interviews scheduled yet. You'll be notified soon.</p>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Modal Background Click Close -->
+<script>
+    window.onclick = function(event) {
+        let modal = document.getElementById('addModal');
+        if (event.target == modal) {
+            modal.classList.add('hidden');
+        }
+    }
+</script>
+{% endblock %}

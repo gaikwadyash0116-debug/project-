@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="p-6 md:p-10 bg-[#f4f7fe] min-h-screen">
+    <div class="max-w-6xl mx-auto">
+        
+        <!-- Header -->
+        <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <span class="text-blue-600 font-bold tracking-widest uppercase text-xs">Student Portal</span>
+                <h1 class="text-4xl font-black text-slate-900 mt-1">My Interviews</h1>
+                <p class="text-slate-500 mt-2 font-medium">Keep track of your schedule and join meetings on time.</p>
+            </div>
+            <div class="bg-white px-5 py-2.5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+                <span class="text-sm font-bold text-slate-600 uppercase tracking-tight">Active Schedule</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {% for interview in interviews %}
+            <div class="group bg-white rounded-[2.5rem] overflow-hidden shadow-2xl shadow-blue-900/5 border border-white hover:border-blue-500/20 transition-all duration-300">
+                <div class="flex flex-col sm:flex-row">
+                    
+                    <!-- Date Section (Using 'date' field) -->
+                    <div class="bg-[#0f172a] sm:w-36 flex flex-col items-center justify-center p-8 text-white text-center">
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-blue-400 mb-1">
+                            {{ interview.date|date:"M" }}
+                        </span>
+                        <span class="text-5xl font-black mb-1 leading-none">
+                            {{ interview.date|date:"d" }}
+                        </span>
+                        <span class="text-[10px] font-bold py-1 px-3 bg-blue-500/20 rounded-full text-blue-300 mt-2 border border-blue-500/30">
+                            {{ interview.date|date:"l"|upper }}
+                        </span>
+                    </div>
+
+                    <!-- Details Section -->
+                    <div class="flex-1 p-8 sm:p-10">
+                        <div class="mb-6">
+                            <!-- Using 'job.title' and 'job.company' -->
+                            <h3 class="text-2xl font-black text-slate-800 leading-tight">
+                                {{ interview.job.title|default:"Software Role" }}
+                            </h3>
+                            <div class="flex items-center text-slate-400 font-bold text-sm mt-2">
+                                <i class="fas fa-building mr-2 text-blue-500"></i>
+                                {{ interview.job.company|upper|default:"RECRUITER" }}
+                            </div>
+                        </div>
+
+                        <!-- Info Grid -->
+                        <div class="grid grid-cols-2 gap-4 mb-8">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 group-hover:bg-blue-50 transition-colors">
+                                <span class="text-[10px] text-slate-400 font-bold uppercase block mb-1">Timing</span>
+                                <span class="text-base font-black text-slate-700 flex items-center">
+                                    <i class="far fa-clock mr-2 text-blue-600"></i>
+                                    {{ interview.date|date:"h:i A" }}
+                                </span>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                <span class="text-[10px] text-slate-400 font-bold uppercase block mb-1">Status</span>
+                                <span class="text-base font-black text-emerald-600 flex items-center">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    {{ interview.status|capfirst }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Call to Action (Using 'link' field) -->
+                        {% if interview.link %}
+                        <a href="{{ interview.link }}" target="_blank" 
+                           class="w-full flex items-center justify-center px-6 py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-200 transition-all active:scale-95 group/btn">
+                            <span>Join Interview</span>
+                            <i class="fas fa-video ml-3 group-hover/btn:scale-110 transition-transform"></i>
+                        </a>
+                        {% else %}
+                        <div class="w-full flex items-center justify-center px-6 py-4 bg-slate-100 text-slate-400 rounded-2xl font-bold text-sm border border-dashed border-slate-300">
+                            <i class="fas fa-hourglass-start mr-3"></i> Link Not Provided
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full py-32 text-center bg-white rounded-[3rem] border-4 border-dashed border-slate-100">
+                <h2 class="text-3xl font-black text-slate-800">No Interviews</h2>
+                <p class="text-slate-500 mt-2 font-medium">You don't have any scheduled interviews yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

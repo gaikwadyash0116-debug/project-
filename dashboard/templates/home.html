@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | AI Recruitment Platform{% endblock %}
+
+{% block page_title %}System Overview{% endblock %}
+
+{% block content %}
+<div class="space-y-10">
+    
+    <div class="relative bg-slate-900 rounded-[2rem] p-10 text-white shadow-2xl overflow-hidden border border-slate-800">
+        <div class="absolute top-0 right-0 -mt-20 -mr-20 h-80 w-80 bg-blue-600 rounded-full opacity-10 blur-3xl"></div>
+        
+        <div class="relative z-10">
+            <div class="flex items-center space-x-3 mb-4">
+                <span class="px-3 py-1 bg-blue-500/20 text-blue-400 text-[10px] font-black uppercase tracking-[0.2em] rounded-full border border-blue-500/30">
+                    System Active
+                </span>
+            </div>
+            <h2 class="text-4xl font-black tracking-tight mb-4">
+                Welcome , <span class="text-blue-400">{{ user.username }}</span>
+            </h2>
+            <div class="h-1.5 w-16 bg-blue-500 mb-6 rounded-full"></div>
+            <p class="text-slate-400 text-lg max-w-2xl font-medium leading-relaxed">
+                {% if user.userprofile.role == 'company' %}
+                    Optimize your workforce acquisition with our AI-driven intelligence. Rank candidates, analyze scores, and secure top-tier talent for your organization.
+                {% else %}
+                    Elevate your professional trajectory. Explore AI-curated job opportunities, optimize your profile, and track your applications in real-time.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        {% if user.userprofile.role == 'company' %}
+            <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
+                <div class="h-14 w-14 bg-slate-50 text-slate-900 rounded-2xl flex items-center justify-center text-xl mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Create Listing</h3>
+                <p class="text-slate-500 text-sm mb-6 leading-relaxed">Publish new job openings and define AI parameters for candidate matching.</p>
+                <a href="{% url 'post_job' %}" class="inline-flex items-center text-blue-600 font-bold text-xs uppercase tracking-widest hover:ml-2 transition-all">
+                    Post Vacancy <i class="fas fa-chevron-right ml-2 text-[10px]"></i>
+                </a>
+            </div>
+
+            <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
+                <div class="h-14 w-14 bg-slate-50 text-slate-900 rounded-2xl flex items-center justify-center text-xl mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Talent Analytics</h3>
+                <p class="text-slate-500 text-sm mb-6 leading-relaxed">Access AI-ranked candidate shortlists and manage application workflows.</p>
+                <a href="{% url 'company_dashboard' %}" class="inline-flex items-center text-blue-600 font-bold text-xs uppercase tracking-widest hover:ml-2 transition-all">
+                    View Rankings <i class="fas fa-chevron-right ml-2 text-[10px]"></i>
+                </a>
+            </div>
+
+        {% else %}
+            <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
+                <div class="h-14 w-14 bg-slate-50 text-slate-900 rounded-2xl flex items-center justify-center text-xl mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Explore Jobs</h3>
+                <p class="text-slate-500 text-sm mb-6 leading-relaxed">Discover roles that match your technical expertise and career goals.</p>
+                <a href="{% url 'job_list' %}" class="inline-flex items-center text-blue-600 font-bold text-xs uppercase tracking-widest hover:ml-2 transition-all">
+                    Browse Now <i class="fas fa-chevron-right ml-2 text-[10px]"></i>
+                </a>
+            </div>
+
+            <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
+                <div class="h-14 w-14 bg-slate-50 text-slate-900 rounded-2xl flex items-center justify-center text-xl mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Resume Sync</h3>
+                <p class="text-slate-500 text-sm mb-6 leading-relaxed">Upload your latest CV to update your AI matching profile.</p>
+                <a href="{% url 'upload' %}" class="inline-flex items-center text-blue-600 font-bold text-xs uppercase tracking-widest hover:ml-2 transition-all">
+                    Update Profile <i class="fas fa-chevron-right ml-2 text-[10px]"></i>
+                </a>
+            </div>
+
+            <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
+                <div class="h-14 w-14 bg-slate-50 text-slate-900 rounded-2xl flex items-center justify-center text-xl mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Application Hub</h3>
+                <p class="text-slate-500 text-sm mb-6 leading-relaxed">Monitor your application status and recruiter feedback.</p>
+                <a href="{% url 'student_dashboard' %}" class="inline-flex items-center text-blue-600 font-bold text-xs uppercase tracking-widest hover:ml-2 transition-all">
+                    Track Journey <i class="fas fa-chevron-right ml-2 text-[10px]"></i>
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

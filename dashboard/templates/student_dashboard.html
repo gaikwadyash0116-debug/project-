@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8">
+    <div class="flex justify-between items-center mb-8">
+        <h2 class="text-2xl font-black text-gray-800 uppercase">My Journey</h2>
+        <div class="flex space-x-4">
+            <div class="bg-blue-100 px-4 py-2 rounded-lg">
+                <span class="text-blue-600 font-bold text-sm">Applied: {{ total_applied }}</span>
+            </div>
+            <div class="bg-green-100 px-4 py-2 rounded-lg">
+                <span class="text-green-600 font-bold text-sm">Shortlisted: {{ approved_count }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        {% for app in applications %}
+        <div class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">{{ app.job.title }}</h3>
+                    <p class="text-gray-500 font-medium text-sm">{{ app.job.company.username }}</p>
+                    <p class="text-gray-400 text-xs mt-2 italic">Applied on: {{ app.applied_at|date:"D, d M Y" }}</p>
+                </div>
+                
+                <div class="text-right">
+                    <div class="mb-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-black uppercase border
+                            {% if app.status == 'Approved' %} bg-green-50 text-green-600 border-green-200 
+                            {% elif app.status == 'Rejected' %} bg-red-50 text-red-600 border-red-200 
+                            {% else %} bg-gray-50 text-gray-400 border-gray-200 {% endif %}">
+                            {{ app.status }}
+                        </span>
+                    </div>
+                    <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                        Match Score: {{ app.match_score }}%
+                    </div>
+                </div>
+            </div>
+            
+            {% if app.status == 'Approved' %}
+            <div class="mt-4 p-3 bg-green-50 rounded-lg border border-green-100">
+                <p class="text-green-700 text-xs font-bold font-medium">
+                    🎉 Great news! The company has shortlisted you. Keep an eye on your email for interview details.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
+            <p class="text-gray-400 font-bold italic">You haven't applied to any jobs yet. Start exploring!</p>
+            <a href="{% url 'home' %}" class="mt-4 inline-block bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-bold hover:bg-blue-700 transition-colors">Find Jobs</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

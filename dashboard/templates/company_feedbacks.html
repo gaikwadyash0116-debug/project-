@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Candidate Feedbacks{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+    <h3 class="text-xl font-bold text-gray-800 mb-6">Recruiter Feedbacks</h3>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="text-gray-400 text-xs uppercase tracking-wider border-b">
+                    <th class="pb-4">Candidate</th>
+                    <th class="pb-4">Job Role</th>
+                    <th class="pb-4">Rating</th>
+                    <th class="pb-4">Comments</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for feedback in feedbacks %}
+                <tr class="text-sm">
+                    <td class="py-4 font-bold text-gray-700">{{ feedback.application.student.username }}</td>
+                    <td class="py-4 text-blue-600">{{ feedback.application.job.title }}</td>
+                    <td class="py-4">
+                        <span class="px-2 py-1 bg-amber-100 text-amber-700 rounded-lg font-bold">
+                            {{ feedback.rating }}/10
+                        </span>
+                    </td>
+                    <td class="py-4 text-gray-500 italic">"{{ feedback.comments }}"</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="py-10 text-center text-gray-400">No feedback given yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

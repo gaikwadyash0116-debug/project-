@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-10 px-4">
+    <a href="{% url 'company_dashboard' %}" class="text-blue-600 font-bold mb-6 inline-block">← Back to Dashboard</a>
+
+    <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+        <div class="bg-blue-600 p-8 text-white">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-black">{{ app.student.username }}</h1>
+                    <p class="text-blue-100">Applied for: {{ app.job.title }}</p>
+                </div>
+                <div class="bg-white text-blue-600 px-6 py-2 rounded-2xl font-black text-2xl">
+                    {{ app.match_score }}% Match
+                </div>
+            </div>
+        </div>
+
+        <div class="p-8 space-y-6">
+            <div class="grid grid-cols-2 gap-4 border-b pb-6">
+                <div>
+                    <p class="text-gray-400 text-xs font-bold uppercase">Email</p>
+                    <p class="font-bold">{{ app.student.email }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-400 text-xs font-bold uppercase">Current Status</p>
+                    <p class="font-bold text-blue-600">{{ app.status }}</p>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-black mb-3">AI Extracted Content (Resume Text)</h3>
+                <div class="bg-gray-50 p-6 rounded-2xl border text-sm text-gray-600 italic leading-relaxed max-h-64 overflow-y-auto">
+                    {{ app.resume_content|linebreaks|default:"No text extracted from PDF." }}
+                </div>
+            </div>
+
+            <div class="flex gap-4 pt-4">
+                {% if app.status == 'Pending' %}
+                    <a href="{% url 'update_status' app.id 'Approved' %}" class="flex-1 bg-green-500 text-white text-center py-4 rounded-2xl font-black hover:bg-green-600 transition-all">APPROVE</a>
+                    <a href="{% url 'update_status' app.id 'Rejected' %}" class="flex-1 bg-red-500 text-white text-center py-4 rounded-2xl font-black hover:bg-red-600 transition-all">REJECT</a>
+                {% else %}
+                    <div class="w-full text-center py-4 bg-gray-100 rounded-2xl text-gray-400 font-bold">DECISION TAKEN: {{ app.status }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
